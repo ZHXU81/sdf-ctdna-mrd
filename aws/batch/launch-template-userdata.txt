@@ -1,0 +1,26 @@
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="==BOUNDARY=="
+
+--==BOUNDARY==
+Content-Type: text/x-shellscript; charset="us-ascii"
+
+#!/bin/bash
+# EC2 launch template user data for the Batch compute environment.
+# Mounts local NVMe instance storage (c6id/m6id/r6id families) at /scratch.
+# If the instance has several NVMe disks they are striped into one RAID 0.
+# On instance types without instance storage, /scratch stays on the root EBS
+# volume; give the launch template a root volume of at least 500 GB then.
+set -eux
+mkdir -p /scratch
+DEVS=$(lsblk -dpno NAME,MODEL | awk '/Instance Storage/ {print $1}')
+N=$(echo "$DEVS" | grep -c . || true)
+if [ "$N" -gt 1 ]; then
+  yum install -y mdadm
+  mdadm --create /dev/md0 --level=0 --raid-devices="$N" $DEVS
+  mkfs.xfs /dev/md0 && mount /dev/md0 /scratch
+elif [ "$N" -eq 1 ]; then
+  mkfs.xfs "$DEVS" && mount "$DEVS" /scratch
+fi
+chmod 1777 /scratch
+
+--==BOUNDARY==--

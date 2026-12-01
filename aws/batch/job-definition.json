@@ -1,0 +1,27 @@
+{
+  "jobDefinitionName": "sdfmrd",
+  "type": "container",
+  "platformCapabilities": ["EC2"],
+  "retryStrategy": {
+    "attempts": 3,
+    "evaluateOnExit": [
+      { "onStatusReason": "Host EC2*", "action": "RETRY" },
+      { "onReason": "*", "action": "EXIT" }
+    ]
+  },
+  "timeout": { "attemptDurationSeconds": 86400 },
+  "containerProperties": {
+    "image": "<account-id>.dkr.ecr.us-east-1.amazonaws.com/sdfmrd:latest",
+    "jobRoleArn": "arn:aws:iam::<account-id>:role/sdfmrd-batch-job-role",
+    "resourceRequirements": [
+      { "type": "VCPU", "value": "4" },
+      { "type": "MEMORY", "value": "16384" }
+    ],
+    "environment": [
+      { "name": "CONTINUE_ON_ERROR", "value": "1" }
+    ],
+    "volumes": [ { "name": "scratch", "host": { "sourcePath": "/scratch" } } ],
+    "mountPoints": [ { "sourceVolume": "scratch", "containerPath": "/scratch", "readOnly": false } ],
+    "logConfiguration": { "logDriver": "awslogs" }
+  }
+}
