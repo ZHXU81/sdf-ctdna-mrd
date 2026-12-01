@@ -1,0 +1,7 @@
+patient	sample	role	source
+PT01	PT01_SDF	lymph	s3://my-bucket/fastq/PT01_SDF_R1.fastq.gz;s3://my-bucket/fastq/PT01_SDF_R2.fastq.gz
+PT01	PT01_TUM	tumor	s3://my-bucket/bam/PT01_TUM.consensus.bam
+PT01	PT01_PBMC	normal	/data/bam/PT01_PBMC.consensus.bam
+PT02	PT02_SDF	lymph	SRR00000000
+PT02	PT02_TUM	tumor	SRR00000001
+PT02	PT02_PBMC	normal	SRR00000002
