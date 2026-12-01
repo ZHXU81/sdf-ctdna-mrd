@@ -1,0 +1,31 @@
+# Conda environment for every step (Linux x86_64).
+#   mamba env create -f env/environment.yml
+#   conda activate sdfmrd
+# The same file builds the Docker image in aws/batch/Dockerfile.
+name: sdfmrd
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.11
+  # reads and variants
+  - samtools=1.20
+  - bcftools=1.20
+  - htslib=1.20
+  - bedtools=2.31.1
+  - sra-tools=3.1.1        # sam-dump, vdb-validate
+  - gatk4=4.5.0.0          # Mutect2, FilterMutectCalls, CollectHsMetrics, PoN tools
+  # FASTQ input only
+  - bwa=0.7.17
+  - fgbio=2.3.0
+  - seqtk=1.4
+  # Python steps
+  - pysam=0.22
+  - numpy
+  - scipy
+  - matplotlib
+  - pytest
+  # transfer
+  - awscli
+  - wget
+  - curl
