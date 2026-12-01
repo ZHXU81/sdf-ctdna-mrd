@@ -1,0 +1,35 @@
+# sequencing data, alignments, references (downloaded or generated; never committed)
+*.sra
+*.bam
+*.bai
+*.cram
+*.crai
+*.fastq.gz
+*.fq.gz
+*.fastq
+*.vcf.gz
+*.vcf.gz.tbi
+*.fasta
+*.fa
+*.fai
+*.dict
+*.tar.gz
+
+# run directories
+work/
+results/
+logs/
+sdfmrd/
+
+# publisher supplementary tables (copyrighted; download from the journal)
+*.xlsx
+paper/
+
+# Python and OS
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
+desktop.ini

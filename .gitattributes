@@ -1,0 +1,4 @@
+# Shell scripts must keep LF endings, even when checked out on Windows.
+* text=auto eol=lf
+*.png binary
+*.pdf binary
