@@ -1,0 +1,62 @@
+# AWS ParallelCluster 3 configuration: Slurm cluster with FSx for Lustre.
+#   pcluster create-cluster --cluster-name sdfmrd --cluster-configuration aws/parallelcluster/cluster-config.yaml
+#
+# Replace every value marked <...>. Run in us-east-1: the SRA open-data bucket
+# (s3://sra-pub-run-odp) lives there, so downloads are fast and free of
+# cross-region transfer charges.
+Region: us-east-1
+Image:
+  Os: alinux2023
+HeadNode:
+  InstanceType: m6i.large
+  Networking:
+    SubnetId: <public-or-private-subnet-id>
+  Ssh:
+    KeyName: <your-ec2-key-pair>
+  Iam:
+    AdditionalIamPolicies:
+      - Policy: arn:aws:iam::aws:policy/AmazonS3ReadOnlyAccess
+Scheduling:
+  Scheduler: slurm
+  SlurmSettings:
+    EnableMemoryBasedScheduling: true      # so that --mem in submit_all.sh is honored
+  SlurmQueues:
+    # Download, sam-dump, Mutect2 and counting. c6id has local NVMe, mounted at
+    # /scratch by ParallelCluster; TMP_DIR points there.
+    - Name: work
+      CapacityType: SPOT
+      AllocationStrategy: price-capacity-optimized
+      ComputeResources:
+        - Name: c6id-2xl
+          Instances:
+            - InstanceType: c6id.2xlarge     # 8 vCPU, 16 GiB, 474 GB NVMe
+            - InstanceType: m6id.2xlarge     # 8 vCPU, 32 GiB, 474 GB NVMe
+          MinCount: 0
+          MaxCount: 40
+      Networking:
+        SubnetIds:
+          - <private-subnet-id>
+      Iam:
+        AdditionalIamPolicies:
+          - Policy: arn:aws:iam::aws:policy/AmazonS3ReadOnlyAccess
+    # Single jobs that must not be interrupted (PoN merge, final calls).
+    - Name: ondemand
+      CapacityType: ONDEMAND
+      ComputeResources:
+        - Name: m6i-2xl
+          Instances:
+            - InstanceType: m6i.2xlarge
+          MinCount: 0
+          MaxCount: 4
+      Networking:
+        SubnetIds:
+          - <private-subnet-id>
+SharedStorage:
+  - MountDir: /fsx
+    Name: fsx
+    StorageType: FsxLustre
+    FsxLustreSettings:
+      DeploymentType: SCRATCH_2
+      StorageCapacity: 2400                  # GB; ~1.6 TB peak for the 73-patient cohort with KEEP_RAW=0
+      ImportPath: s3://<your-bucket>/sdfmrd   # optional: lazy-load inputs already in S3
+      ExportPath: s3://<your-bucket>/sdfmrd/export
